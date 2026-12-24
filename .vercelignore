@@ -1,0 +1,4 @@
+Portfolio asset/
+.env*
+.next/
+node_modules/

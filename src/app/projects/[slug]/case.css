@@ -1,0 +1,228 @@
+.case {
+  padding: 42px 0 90px;
+}
+.case h1 {
+  font-size: clamp(74px, 9.4vw, 160px);
+  line-height: 1;
+  letter-spacing: -0.076em;
+  margin: 70px 0 24px -0.055em;
+  font-weight: 540;
+}
+.case-sub {
+  color: var(--sub);
+  font-size: clamp(23px, 2.3vw, 38px);
+  line-height: 1.22;
+  letter-spacing: -0.04em;
+  max-width: 38ch;
+}
+.case .project-links {
+  margin: 25px 0 48px;
+}
+.case > .art {
+  margin-bottom: clamp(55px, 7vw, 110px);
+}
+.case-row,
+.gallery {
+  border-top: 1px solid var(--line);
+  padding: clamp(38px, 5.5vw, 95px) 0;
+}
+.case-row {
+  display: grid;
+  grid-template-columns: 33% 57%;
+  gap: 10%;
+}
+.case h2 {
+  font-size: clamp(30px, 3vw, 50px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+.case-row p:not(.mono, .lead),
+.layer h3 {
+  color: var(--sub);
+  font-size: clamp(18px, 1.52vw, 27px);
+  letter-spacing: -0.025em;
+  line-height: 1.55;
+}
+.layer h3 {
+  color: var(--fg);
+  font-weight: 500;
+  margin-bottom: 9px;
+}
+.layer + .layer {
+  margin-top: 36px;
+}
+.case-row .tags {
+  margin-bottom: 0;
+}
+.features {
+  margin-top: 40px;
+}
+.features li {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  font-size: clamp(16px, 1.19vw, 21px);
+}
+.gallery p {
+  font-size: 15px;
+  color: var(--sub);
+  text-align: center;
+}
+.gallery .viewer p {
+  margin-top: 14px;
+}
+.case-nav {
+  padding-top: 55px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.case-nav a + a {
+  text-align: right;
+  font-size: clamp(26px, 4vw, 72px);
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+.case-nav a + a svg {
+  display: inline;
+  width: 0.7em;
+  height: 0.7em;
+}
+.case-nav .mono {
+  display: block;
+  color: var(--sub);
+  margin-bottom: 12px;
+}
+@media (max-width: 720px) {
+  .case {
+    padding: 21px 0 60px;
+  }
+  .case .mono {
+    font-size: 10px;
+  }
+  .case h1 {
+    font-size: 16vw;
+    margin-top: 55px;
+  }
+  .case-row {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .case-nav {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 26px;
+  }
+  .case-nav a + a {
+    font-size: 9vw;
+  }
+  .case .project-links {
+    margin: 18px 0 35px;
+  }
+}
+.lightbox[open] {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.gallery-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.2vw, 24px);
+}
+.gallery-controls .round,
+.gallery-caption .round {
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+.gallery-controls .round:hover,
+.gallery-caption .round:hover {
+  color: var(--bg);
+  background: var(--fg);
+}
+.gallery-stage {
+  --gap: clamp(6px, 1.1vw, 20px);
+  --depth: min(11vw, 200px);
+  margin: clamp(24px, 3vw, 56px) auto 12px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  perspective: 1200px;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  padding-block: 8px;
+}
+.gallery-slide {
+  grid-area: 1/1;
+  position: relative;
+  width: 60%;
+  aspect-ratio: 1.72;
+  overflow: hidden;
+  border-radius: clamp(8px, 1vw, 18px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: grab;
+  will-change: transform;
+  touch-action: pan-y pinch-zoom;
+}
+.gallery-slide:active {
+  cursor: grabbing;
+}
+.gallery-slide img {
+  pointer-events: none;
+}
+.gallery-caption {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  margin: auto;
+  width: 60%;
+  min-height: 68px;
+}
+.gallery-caption p {
+  grid-column: 2;
+}
+.gallery-caption button {
+  justify-self: end;
+}
+@media (max-width: 900px) {
+  .gallery-stage {
+    margin-inline: calc(-1 * var(--margin));
+    perspective: 720px;
+  }
+  .gallery-slide {
+    width: 68%;
+  }
+  .gallery-caption {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .gallery-stage {
+    perspective: 500px;
+  }
+  .gallery-slide {
+    width: 76%;
+  }
+  .gallery-caption {
+    grid-template-columns: 1fr 44px;
+    gap: 10px;
+    min-height: 94px;
+  }
+  .gallery-caption p {
+    grid-column: 1;
+    text-align: left;
+    font-size: 14px;
+  }
+  .gallery-controls .round {
+    width: 40px;
+    height: 40px;
+  }
+}
