@@ -4,6 +4,11 @@ const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
-  images: { qualities: [75, 85, 90] },
+  output: "export",
+  images: {
+    qualities: [75, 85, 90],
+    unoptimized: true,
+  },
 };
+
 export default config;
