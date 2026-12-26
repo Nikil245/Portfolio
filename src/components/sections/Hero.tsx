@@ -1,54 +1,32 @@
-import { ArrowDown, ArrowDownRight } from "lucide-react";
+import { ArrowDown, Globe } from "lucide-react";
 import { profile } from "@/data/portfolio";
-import { Exhibit } from "../three/Exhibit";
-import { Availability, ResumeLinks, Socials } from "../ui/Common";
-import { BlurText, Magnet } from "../animations/Intro";
+import { HeroAvatar } from "../animations/HeroAvatar";
+import { Socials } from "../ui/Common";
 
 export function Hero() {
-  const parts = profile.name.split(" ");
-  const last = parts.pop();
   return (
-    <section id="home" className="hero wrap" aria-labelledby="hero-title">
-      <div className="hero-main">
-        <div className="hero-intro">
-          <p className="hello mono">
-            <span /> Hello, I’m
-          </p>
-          <h1 id="hero-title">
-            {parts.join(" ")}
-            <br />
-            {last}.
-          </h1>
-        </div>
-        <div className="hero-copy">
-          <p className="manifesto">
-            <BlurText text="Building intelligent systems." />
-            <br />
-            <span>
-              <BlurText text="Crafting digital experiences." />
-            </span>
-          </p>
-          <p className="role">
-            {profile.title} based in {profile.location}.
-          </p>
-          <div className="flex items-center actions">
-            <Magnet>
-              <a href="#projects" className="btn primary">
-                Explore my work
-                <ArrowDownRight />
-              </a>
-            </Magnet>
-            <ResumeLinks />
-          </div>
-        </div>
-        <Exhibit />
+    <section id="home" className="hero" aria-labelledby="hero-title">
+      <div className="hero-copy">
+        <h1 id="hero-title" aria-label="HI, I'M NIKIL.">
+          <span className="hero-greeting">HI, I&apos;M</span>{" "}
+          <HeroAvatar />
+          <span className="hero-name">
+            NIKIL<span>.</span>
+            <svg aria-hidden viewBox="0 0 360 40" fill="currentColor">
+              <path d="M3 30C73 8 236-7 341 7c17 2 23 9 11 9C234 9 92 24 9 37c-7 1-12-4-6-7Z" />
+            </svg>
+          </span>
+        </h1>
+        <p className="hero-role">{profile.title}</p>
       </div>
-      <div className="hero-foot">
+      <div className="hero-foot wrap">
         <Socials />
-        <a href="#about" className="scroll mono flex items-center gap-3">
-          <ArrowDown size={16} /> Scroll down
+        <a href="#about" className="hero-scroll">
+          <ArrowDown size={18} aria-hidden /> Scroll down
         </a>
-        <Availability />
+        <span className="hero-location">
+          <Globe size={18} aria-hidden /> {profile.location}
+        </span>
       </div>
     </section>
   );

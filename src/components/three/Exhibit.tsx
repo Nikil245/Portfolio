@@ -2,30 +2,18 @@
 
 import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CanvasBoundary } from "./CanvasBoundary";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
-const names = ["Trefoil", "Infinity", "Trifold"];
-
-class CanvasBoundary extends Component<{ children: ReactNode; onFailure: () => void }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onFailure();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
+const names = ["The Intelligence Engine", "Trefoil", "Infinity", "Trifold"];
 
 export function Exhibit() {
   const [index, setIndex] = useState(0);
   const [enabled, setEnabled] = useState(false);
   const [started, setStarted] = useState(false);
   const [ready, setReady] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
   const ref = useRef<HTMLElement>(null);
   const onLost = useCallback(() => {
@@ -60,7 +48,7 @@ export function Exhibit() {
       visibility();
     });
     document.addEventListener("visibilitychange", visibility);
-    observer.observe(ref.current!);
+    observer.observe(ref.current!.querySelector(".stage")!);
     update();
     motion.addEventListener("change", update);
     return () => {
@@ -70,72 +58,69 @@ export function Exhibit() {
     };
   }, [onLost]);
 
+  const playing = started && !paused;
+  function change(by: number) {
+    setReady(false);
+    setIndex((index + by + names.length) % names.length);
+  }
+
   return (
-    <figure className="exhibit" ref={ref} aria-label="Interactive metal sculptures">
+    <figure className="exhibit" ref={ref} aria-label="Interactive 3D models">
+      {index === 0 && (
+        <span className="sr-only">Orbiting AI agents exchange signals with a central processing core.</span>
+      )}
       <link
         rel="preload"
         as="image"
         fetchPriority="high"
-        href="/images/form-0-small.webp"
+        href="/images/engine-small.webp"
         media="(max-width:720px)"
       />
       <link
         rel="preload"
         as="image"
         fetchPriority="high"
-        href="/images/form-0.webp"
+        href="/images/engine.webp"
         media="(min-width:721px)"
       />
       <div className="stage">
         <div
           className="model"
           style={{
-            backgroundImage: ready
-              ? "none"
-              : index === 0
-                ? undefined
-                : 'url("/images/form-' + index + '.webp")',
+            backgroundImage: ready ? "none" : index ? `url(/images/form-${index - 1}.webp)` : undefined,
           }}
           aria-hidden
         >
-          {enabled && started && (
+          {enabled && started && (visible || ready) && (
             <CanvasBoundary onFailure={onLost}>
               <Scene index={index} running={visible && !paused} onReady={onReady} onLost={onLost} />
             </CanvasBoundary>
           )}
         </div>
-        <i />
-        <i />
-        <i />
-        <i />
       </div>
-      <figcaption className="flex items-center justify-center">
-        <button
-          aria-label="Previous sculpture"
-          onClick={() => setIndex((index + names.length - 1) % names.length)}
-        >
-          <ArrowLeft />
-        </button>
+      <figcaption>
         <span className="mono" aria-live="polite">
-          Fig. 0{index + 1} &nbsp; / &nbsp; {names[index]}
+          <b>Fig. 0{index + 1}</b> {names[index]}
         </span>
-        <button aria-label="Next sculpture" onClick={() => setIndex((index + 1) % names.length)}>
-          <ArrowRight />
-        </button>
-        {enabled && (
-          <button
-            className="pause"
-            aria-label={paused || !started ? "Play rotation" : "Pause rotation"}
-            onClick={() => {
-              if (!started) {
-                setStarted(true);
-                setPaused(false);
-              } else setPaused(!paused);
-            }}
-          >
-            {paused || !started ? <Play /> : <Pause />}
+        <div className="model-controls">
+          <button aria-label="Previous model" onClick={() => change(-1)}>
+            <ArrowLeft />
           </button>
-        )}
+          {enabled && (
+            <button
+              aria-label={playing ? "Pause animation" : "Play animation"}
+              onClick={() => {
+                setStarted(true);
+                setPaused(playing);
+              }}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+          )}
+          <button aria-label="Next model" onClick={() => change(1)}>
+            <ArrowRight />
+          </button>
+        </div>
       </figcaption>
     </figure>
   );

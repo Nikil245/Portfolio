@@ -9,6 +9,7 @@ export function Scroll() {
   useEffect(() => {
     let cleanup: (() => void) | undefined;
     let cancelled = false;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     Promise.all([import("gsap"), import("gsap/ScrollTrigger"), import("lenis")]).then(
       ([{ gsap }, { ScrollTrigger }, { default: Lenis }]) => {
         if (cancelled) return;
@@ -21,19 +22,6 @@ export function Scroll() {
             smoothWheel: true,
             anchors: false,
             stopInertiaOnNavigate: true,
-          });
-          // The gallery excludes new wheel input from Lenis. Also cancel any
-          // momentum left over from scrolling the page before entering it.
-          lenis.on("virtual-scroll", ({ event }) => {
-            if (
-              event.type === "wheel" &&
-              event.defaultPrevented &&
-              lenis.isScrolling === "smooth" &&
-              event.target instanceof Element &&
-              event.target.closest(".gallery-stage")
-            ) {
-              lenis.reset();
-            }
           });
           lenis.on("scroll", ScrollTrigger.update);
           // Use the actual document position even when a previous scroll is settling.
@@ -64,11 +52,23 @@ export function Scroll() {
             });
           }
           document.addEventListener("click", navigate);
+          const credentials = document.querySelector(".credentials");
+          if (credentials) {
+            gsap.from(credentials.children, {
+              opacity: 0,
+              y: 14,
+              duration: 0.5,
+              stagger: 0.075,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: credentials, start: "top 95%", once: true },
+            });
+          }
           document.querySelectorAll<HTMLElement>("[data-enter]").forEach((el) => {
             if (el.getBoundingClientRect().top < innerHeight) return;
             gsap.from(el, {
-              y: 24,
-              opacity: el.matches("h2") ? 1 : 0.85,
+              y: el.matches(".preview") ? 42 : 24,
+              opacity: el.matches(".preview") ? 0.5 : 0.85,
               duration: 0.68,
               ease: "power3.out",
               clearProps: "transform,opacity",

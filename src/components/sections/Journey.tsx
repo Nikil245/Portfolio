@@ -1,41 +1,48 @@
 import Image from "next/image";
 import { ArrowUpRight, FileText } from "lucide-react";
-import { journey, experience, certifications, coding, interests } from "@/data/portfolio";
-import { Label, Socials } from "../ui/Common";
+import { journey, experience, certifications, interests } from "@/data/portfolio";
+import { Timeline } from "../animations/Timeline";
+import { Label } from "../ui/Common";
 
 export function Journey() {
   return (
-    <div className="paper" id="journey">
+    <div className="journey">
+      <section id="journey" aria-labelledby="journey-title">
+        <div className="journey-grid wrap">
+          <div className="journey-avatar-slot" aria-hidden />
+          <h2 id="journey-title">
+            MY JOURNEY<span>.</span>
+          </h2>
+          <Timeline>
+            {[...journey, ...experience].map((m) => (
+              <li key={m.title}>
+                <span className="milestone" aria-hidden>
+                  <span className={m.ongoing ? "illuminated ongoing" : "illuminated"} />
+                </span>
+                <p className="mono">
+                  {m.date}
+                  {m.ongoing && " | Ongoing"}
+                </p>
+                <h3>{m.title}</h3>
+                <p>{m.description}</p>
+                {m.detail && <p>{m.detail}</p>}
+              </li>
+            ))}
+          </Timeline>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function Credentials() {
+  return (
+    <div className="paper qualifications">
       <div className="wrap">
-        <section className="section">
-          <Label num="04">Education &amp; journey</Label>
-          <div className="split">
-            <h2 data-enter>My journey.</h2>
-            <ol className="timeline">
-              {[...journey, ...experience].map((m) => (
-                <li key={m.title}>
-                  <p className="mono">{m.date}</p>
-                  <h3>{m.title}</h3>
-                  <p>{m.description}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-        <section className="section compact">
-          <Label num="05">Coding practice</Label>
-          <div className="split">
-            <h2 data-enter>{coding.title}</h2>
-            <div className="body-copy">
-              <p className="lead">{coding.description}</p>
-              <Socials coding />
-            </div>
-          </div>
-        </section>
         {certifications.length > 0 && (
-          <section className="section compact">
-            <Label num="06">Certifications &amp; activities</Label>
-            <h2 data-enter>Credentials.</h2>
+          <section className="section compact credentials-section">
+            <Label num="07">Certifications &amp; activities</Label>
+            <h2 data-enter>CREDENTIALS<span>.</span></h2>
             <ul className="credentials">
               {certifications.map((c) => (
                 <li key={c.title}>

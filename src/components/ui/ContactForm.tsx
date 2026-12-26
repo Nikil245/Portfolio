@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, Copy, ArrowUpRight } from "lucide-react";
-import { fields, validMessage, body } from "@/lib/contact";
+import { fields, validMessage } from "@/lib/contact";
 
 // Watermelon UI Copy Confirm, adapted for a single public address.
 export function CopyConfirm({ email }: { email: string }) {
@@ -39,82 +39,82 @@ export function CopyConfirm({ email }: { email: string }) {
   );
 }
 
-export function ContactForm({ email, enabled }: { email: string; enabled: boolean }) {
-  const [status, setStatus] = useState<"idle" | "error" | "draft" | "sending" | "sent" | "invalid">("idle");
+export function ContactForm({ email, endpoint }: { email: string; endpoint: string }) {
+  const [status, setStatus] = useState<"idle" | "error" | "sending" | "sent" | "invalid">("idle");
+  const pending = useRef(false);
   const loading = status === "sending";
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!endpoint || pending.current) return;
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
-    if (!validMessage(data)) {
+    const data = new FormData(form);
+    if (data.get("_gotcha")) return;
+    if (!validMessage(Object.fromEntries(data))) {
       setStatus("invalid");
       return;
     }
-    if (!enabled) {
-      setStatus("draft");
-      window.location.href =
-        "mailto:" +
-        email +
-        "?subject=" +
-        encodeURIComponent(data.subject) +
-        "&body=" +
-        encodeURIComponent(body(data));
-      return;
-    }
+
+    pending.current = true;
     setStatus("sending");
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch(endpoint, {
         method: "POST",
-        body: JSON.stringify(data),
-        headers: { "Content-Type": "application/json" },
+        headers: { Accept: "application/json" },
+        redirect: "error",
+        body: data,
+        signal: AbortSignal.timeout(20000),
       });
-      if (!response.ok || !(await response.json()).accepted) throw new Error();
+      if (!response.ok) throw new Error();
       form.reset();
       setStatus("sent");
     } catch {
       setStatus("error");
+    } finally {
+      pending.current = false;
     }
   }
+
   return (
     <form
-      onSubmit={submit}
+      method="post"
       className="contact-form"
+      onSubmit={submit}
+      aria-busy={loading}
       onChange={() => {
         if (!loading) setStatus("idle");
       }}
     >
-      <div className="grid sm:grid-cols-2 gap-7">
+      <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" hidden />
+      <fieldset disabled={loading}>
+        <div className="grid sm:grid-cols-2 gap-7">
+          <label>
+            Name
+            <input required autoComplete="name" name="name" maxLength={fields.name} />
+          </label>
+          <label>
+            Email
+            <input required type="email" autoComplete="email" name="email" maxLength={fields.email} />
+          </label>
+        </div>
         <label>
-          Name
-          <input required autoComplete="name" name="name" maxLength={fields.name} />
+          Subject
+          <input required name="subject" maxLength={fields.subject} />
         </label>
         <label>
-          Email
-          <input required type="email" autoComplete="email" name="email" maxLength={fields.email} />
+          Message
+          <textarea data-lenis-prevent rows={4} name="message" maxLength={fields.message} required />
         </label>
-      </div>
-      <label>
-        Subject
-        <input required name="subject" maxLength={fields.subject} />
-      </label>
-      <label>
-        Message
-        <textarea data-lenis-prevent rows={4} name="message" maxLength={fields.message} required />
-      </label>
-      <button disabled={loading} className="btn primary">
-        {loading ? "Sending…" : enabled ? "Send message" : "Open email app"}
-        <ArrowUpRight />
+      </fieldset>
+      <button disabled={loading || !endpoint} type="submit" className="btn primary">
+        {loading ? "Sending…" : "Send Message"}
+        <ArrowUpRight aria-hidden />
       </button>
       <div role="status">
-        {status === "idle" &&
-          !enabled &&
-          "Opens a draft in your email app. Review it and press Send there."}
+        {!endpoint && "The form is currently unavailable. Please email " + email + " directly."}
         {status === "invalid" && "Enter your name, a valid email address, a subject and a message."}
-        {status === "draft" &&
-          "Send the draft in your email app. If it didn’t open, email " + email + " directly."}
-        {status === "sent" && "Thank you. Your message was accepted for delivery."}
-        {status === "error" &&
-          "Delivery could not be confirmed. Try again or email " + email + " directly."}
+        {status === "sent" && "Thank you. Your message has been sent."}
+        {status === "error" && "Delivery could not be confirmed. Try again or email " + email + " directly."}
       </div>
     </form>
   );

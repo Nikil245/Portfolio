@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, X, Menu, Sun, Moon } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { profile } from "@/data/portfolio";
 import { Mark } from "../ui/Mark";
 
-const sections = ["Home", "About", "Skills", "Projects", "Journey", "Contact"];
-export function Header({ resume }: { resume: string | null }) {
+const sections = ["Home", "About", "Journey", "Projects", "Skills", "Contact"];
+const heroSections = ["Projects", "About", "Skills", "Contact"];
+export function Header() {
   const path = usePathname();
   const [active, setActive] = useState("Home");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,42 +32,56 @@ export function Header({ resume }: { resume: string | null }) {
       window.removeEventListener("resize", update);
     };
   }, [path]);
-  function theme() {
+  function toggleTheme() {
     const doc = document.documentElement;
-    const value = doc.dataset.theme === "light" ? "dark" : "light";
+    const value = doc.dataset.theme === "dark" ? "light" : "dark";
     doc.dataset.theme = value;
     try {
       localStorage.setItem("theme", value);
     } catch {}
   }
-  const links = sections.map((s) => (
+  const onIntro = path === "/" && ["Home", "About", "Journey"].includes(active);
+  let themeClass = "";
+  if (onIntro) themeClass = "hero-header";
+  else if (path === "/" && active === "Projects") themeClass = "projects-theme";
+  else if (path === "/" && (active === "Skills" || active === "Contact")) themeClass = "skills-theme";
+  const links = (onIntro ? heroSections : sections).map((s) => (
     <a
       key={s}
       href={"/#" + s.toLowerCase()}
       aria-current={s === (path === "/" ? active : "Projects") ? "location" : undefined}
       onClick={() => dialog.current?.close()}
     >
-      {s}
+      {onIntro && s === "Projects" ? "Work" : s}
     </a>
   ));
   return (
-    <header className="site-header">
+    <header className={"site-header " + themeClass}>
       <div className="wrap flex items-center justify-between h-full">
         <a href={path === "/" ? "#home" : "/#home"} className="brand" aria-label="Home">
           <Mark />
         </a>
         <nav className="desktop" aria-label="Main">
-          {links}
+          {onIntro ? links : links.slice(0, -1)}
         </nav>
         <div className="flex items-center header-tools">
-          <button className="theme round" aria-label="Toggle light and dark theme" onClick={theme}>
-            <Sun />
-            <Moon />
+          <button type="button" className="theme round" onClick={toggleTheme}>
+            <Sun aria-hidden />
+            <Moon aria-hidden />
+            <span className="sr-only to-light">Switch to light mode</span>
+            <span className="sr-only to-dark">Switch to dark mode</span>
           </button>
-          {resume && (
-            <a href={resume} className="btn small" target="_blank" rel="noopener">
-              Resume
-              <ArrowUpRight />
+          {onIntro ? (
+            <a className="btn small" href={profile.resume} target="_blank" rel="noopener">
+              Resume <ArrowUpRight />
+            </a>
+          ) : (
+            <a
+              className="btn small"
+              href={path === "/" ? "#contact" : "/#contact"}
+              aria-current={path === "/" && active === "Contact" ? "location" : undefined}
+            >
+              Let’s talk <ArrowUpRight />
             </a>
           )}
           <button

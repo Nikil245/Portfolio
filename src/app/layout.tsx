@@ -4,10 +4,11 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Header } from "@/components/layout/Header";
 import { profile } from "@/data/portfolio";
-import { site, resumeFile } from "@/lib/site";
+import { site } from "@/lib/site";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./sections.css";
+import "./projects.css";
 
 const GeistSans = localFont({
   src: "./fonts/sans.woff2",
@@ -47,7 +48,12 @@ const initialTheme =
   'try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch{}';
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={GeistSans.variable + " " + GeistMono.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={GeistSans.variable + " " + GeistMono.variable}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: initialTheme }} />
       </head>
@@ -55,7 +61,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a href="#main" className="skip">
           Skip to content
         </a>
-        <Header resume={resumeFile()} />
+        <Header />
         <main id="main">{children}</main>
         <Footer />
         <Scroll />

@@ -5,14 +5,14 @@ export function ProjectArt({ project, priority = false }: { project: Project; pr
   const shot = project.screenshots[0];
   if (!shot) return null;
   return (
-    <div className={"art " + project.slug}>
+    <span className={"art " + project.slug}>
       <Image
         src={shot.src}
         alt={shot.alt}
         fill
         sizes={
           priority || project.slug === "gdarena"
-            ? "(max-width:1700px) 87vw, 1500px"
+            ? "(max-width:1800px) 88vw, 1580px"
             : "(max-width: 760px) 87vw, 46vw"
         }
         quality={90}
@@ -20,6 +20,6 @@ export function ProjectArt({ project, priority = false }: { project: Project; pr
         fetchPriority={priority ? "high" : "auto"}
         className="object-contain"
       />
-    </div>
+    </span>
   );
 }

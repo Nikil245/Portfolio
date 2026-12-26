@@ -1,0 +1,154 @@
+/* Animate gradient stops without transitioning transforms or opacity on animated sections. */
+@property --hero-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --card-start {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@property --card-end {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* Keep the existing dark surfaces. Light mode uses one palette across all routes. */
+:root {
+  color-scheme: dark;
+  --bg: #1b1b19;
+  --fg: #f8f7f2;
+  --sub: #bdbcb6;
+  --line: #323232;
+  --edge: #686863;
+  --panel: #262624;
+  --accent: #f85117;
+  --on-accent: #161615;
+  --intro-bg: #101010;
+  --resume-edge: #aaa9a4;
+  --hero-glow: #24211e;
+  --hero-meta: #cfceca;
+  --about-text: #c5c3bf;
+  --timeline-track: #444;
+  --timeline-fill: #ddd;
+  --timeline-marker: #565656;
+  --timeline-light: #fff;
+  --timeline-date: #cecdc9;
+  --timeline-text: #bfbeb9;
+  --timeline-static: #aaa;
+  --field: #121214;
+  --field-edge: #353539;
+  --hover: #ffffff08;
+
+  --stack-title: linear-gradient(173deg, #aaaeb4 5%, #fff 36%, #c2c5ca 59%, #f4f5f6 74%, #94979d);
+  --stack-shadow: none;
+  --card-start: #1b1b1e;
+  --card-end: #111113;
+  --card-edge-hover: #515156;
+  --card-icon: #d4d4d8;
+  --card-number: #96969d;
+  --chip-edge: #ffffff13;
+  --chip-bg: #ffffff08;
+  --chip-text: #dfdfe2;
+
+  --demo-bg: #f8f7f2;
+  --demo-text: #1b1b19;
+  --dashboard-bg: #e9e0d0;
+  --dashboard-text: #25201c;
+  --diagram-dot: #ffffff1a;
+  --node-edge: #85847e;
+  --node-bg: #272725;
+  --node-rim: #181817;
+  --node-outline: #484844;
+  --node-icon: #ff723a;
+  --connector: #666660;
+  --signal: #ff773f;
+  --agent-bg: #292927;
+  --agent-edge: #575753;
+  --agent-active: #ff935f;
+  --diagram-rule: #474744;
+}
+
+.hero, .about, .journey, .projects-theme, .hero-header {
+  --accent: #ff642d;
+}
+
+[data-theme="dark"] :is(.hero, .about, .journey, .projects-theme, .hero-header) {
+  --bg: var(--intro-bg);
+  --fg: #f6f4ed;
+  --edge: #777672;
+  --line: #353535;
+}
+[data-theme="dark"] .projects-theme {
+  --sub: #bfbeb9;
+}
+[data-theme="dark"] .skills-theme {
+  --bg: #09090b;
+  --fg: #f4f4f5;
+  --sub: #afafb4;
+  --edge: #69696f;
+  --line: #2c2c30;
+}
+[data-theme="dark"] .vidya-case {
+  --accent: #ff4545;
+}
+[data-theme="dark"] .ink {
+  --bg: #1b1b19;
+  --fg: #f8f7f2;
+  --sub: #bdbcb6;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e8e7e3;
+  --panel: #f5f6f0;
+  --fg: #191a17;
+  --sub: #595b56;
+  --line: #cacac5;
+  --edge: var(--line);
+  --intro-bg: var(--bg);
+  --resume-edge: var(--line);
+  --hero-glow: var(--panel);
+  --hero-meta: var(--sub);
+  --about-text: var(--sub);
+  --timeline-track: var(--line);
+  --timeline-fill: var(--fg);
+  --timeline-marker: var(--line);
+  --timeline-light: var(--fg);
+  --timeline-date: var(--sub);
+  --timeline-text: var(--sub);
+  --timeline-static: var(--sub);
+  --field: var(--panel);
+  --field-edge: var(--line);
+  --hover: var(--panel);
+
+  --stack-title: linear-gradient(173deg, var(--sub), var(--fg) 36%, var(--sub) 59%, var(--fg) 74%);
+  --stack-shadow: drop-shadow(0 5px 7px rgb(25 26 23 / 22%));
+  --card-start: var(--panel);
+  --card-end: var(--panel);
+  --card-edge-hover: var(--sub);
+  --card-icon: var(--fg);
+  --card-number: var(--sub);
+  --chip-edge: var(--line);
+  --chip-bg: var(--bg);
+  --chip-text: var(--fg);
+
+  --demo-bg: var(--panel);
+  --demo-text: var(--fg);
+  --dashboard-bg: var(--panel);
+  --dashboard-text: var(--fg);
+  --diagram-dot: var(--line);
+  --node-edge: var(--line);
+  --node-bg: var(--panel);
+  --node-rim: var(--bg);
+  --node-outline: var(--line);
+  --node-icon: var(--accent);
+  --connector: var(--sub);
+  --signal: var(--accent);
+  --agent-bg: var(--panel);
+  --agent-edge: var(--line);
+  --agent-active: var(--fg);
+  --diagram-rule: var(--line);
+}

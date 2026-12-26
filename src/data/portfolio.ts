@@ -26,43 +26,34 @@ export const profile = {
 
 export const skills = [
   {
-    title: "Programming",
-    items: ["Java", "Python", "JavaScript", "TypeScript", "SQL", "HTML", "CSS", "C"],
+    title: "Languages",
+    items: ["Python", "Java", "JavaScript", "TypeScript", "C"],
   },
-  { title: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Three.js", "React Three Fiber"] },
+  {
+    title: "Frontend",
+    items: ["React.js", "Next.js", "HTML5", "CSS3", "Tailwind CSS", "Bootstrap"],
+  },
   {
     title: "Backend",
-    items: ["FastAPI", "Node.js", "Express.js", "REST APIs", "WebSockets", "JWT authentication"],
+    items: ["Node.js", "Express.js", "FastAPI", "REST APIs", "WebSockets", "JWT", "Passport.js", "bcrypt"],
   },
   {
-    title: "Artificial intelligence",
-    items: [
-      "Large language models",
-      "AI agents",
-      "Multi-agent orchestration",
-      "LangGraph",
-      "Prompt engineering",
-      "Machine learning",
-      "NumPy",
-      "Pandas",
-      "Natural language processing",
-      "Scikit-learn",
-      "Groq",
-      "Whisper",
-    ],
-  },
-  { title: "Databases", items: ["PostgreSQL", "Redis", "Firebase Firestore", "MongoDB", "MySQL"] },
-  {
-    title: "Developer tools",
-    items: ["Git", "GitHub", "Docker", "Linux", "Postman", "JetBrains IDEs", "Kubernetes"],
+    title: "Databases",
+    items: ["PostgreSQL", "MongoDB", "MySQL", "Firebase Firestore"],
   },
   {
-    title: "Computer science",
-    items: ["Data structures", "Algorithms", "Object-oriented programming", "Problem-solving"],
+    title: "AI & ML",
+    items: ["Machine Learning", "LangGraph", "Scikit-learn", "NumPy", "Pandas", "Groq", "Whisper"],
   },
-];
+  {
+    title: "DevOps & Tools",
+    items: ["Docker", "Kubernetes", "Linux", "Git", "GitHub", "Postman"],
+  },
+] as const;
 
 export interface Milestone {
+  ongoing?: boolean;
+  detail?: string;
   date: string;
   title: string;
   description: string;
@@ -74,25 +65,27 @@ export const education = {
 };
 export const journey: Milestone[] = [
   {
-    date: "2020 — 2021",
-    title: "Secondary school",
-    description: "St Francis Xavier English Medium School, Udyavara, Udupi",
+    date: "2020 – 2021",
+    title: "Secondary School",
+    description: "St Francis Xavier English Medium School, Udyavara, Udupi.",
   },
   {
-    date: "2022 — 2023",
-    title: "Pre-university education",
-    description: "Shamili PU College, Kidiyoor, Udupi",
+    date: "2022 – 2023",
+    title: "Pre-University Education",
+    description: "Shamili PU College, Kidiyoor, Udupi.",
   },
   {
-    date: education.start + " — Present",
-    title: education.college,
-    description: education.degree,
+    date: education.start + " – Present",
+    title: "Engineering",
+    description: education.college + " (MITE).",
+    detail: education.degree + ".",
   },
   {
-    date: "Academic projects",
-    title: "AI & full-stack development",
+    date: "Academic Projects",
+    ongoing: true,
+    title: "AI & Full-Stack Development",
     description:
-      "Building GDArena for voice-based discussion practice and working with a team of four on VidyaERP’s institutional workflows.",
+      "Building GDArena for AI-powered group discussion practice, VidyaERP for multi-agent institutional workflows, and Colour Your Drape for business management.",
   },
 ];
 export const experience: Milestone[] = [];
@@ -143,16 +136,14 @@ export const certifications: Credential[] = [
   { title: "AI Model Generation Workshop · Participation", issuer: "NxtWave" },
 ];
 export const interests: { title: string; description: string; photo?: string }[] = [];
-export const coding = {
-  title: "Solving problems in Java.",
-  description:
-    "I use Java to practise data structures, algorithms and object-oriented programming. I’m especially interested in how the choice of data structure changes the complexity of a solution.",
-};
-export type Shot = { src: string; alt: string };
+export type Shot = { src: string; alt: string; title?: string; thumbnail?: string };
 export interface Project {
   slug: string;
   title: string;
   subtitle: string;
+  focus: string;
+  showcase: string;
+  challengeTitle: string;
   description: string;
   problem: string;
   solution: string;
@@ -184,8 +175,105 @@ const arenaShots = [
 
 export const projects: Project[] = [
   {
+    slug: "vidyaerp",
+    title: "VidyaERP",
+    focus: "Multi-agent AI",
+    showcase:
+      "A registrar asks a question. A supervisor routes it to a specialist, then a person reviews any proposed change. I work on the backend services and machine learning models in a team of four.",
+    challengeTitle: "Preserving context across agent handoffs",
+    subtitle: "Multi-Agent Workflow Orchestration System for Educational Institutions",
+    description:
+      "An educational ERP that routes requests from students, faculty and administrators to specialised AI agents. The interface and demo use the project name MAWOS.",
+    problem:
+      "Timetables, placement filters and scholarship decisions depend on different records and rules. The same question can require different actions depending on who asks it.",
+    solution:
+      "A registrar can ask what needs attention today. The assistant lists overdue approvals and attendance issues, shows how it reached its answer and lets the registrar hand a task to a specialist agent for review.",
+    features: [
+      "Approval before changes take effect",
+      "Multi-agent orchestration",
+      "Conversational assistant",
+      "Academic timetable management",
+      "Placement filtering",
+      "Scholarship prediction",
+      "Faculty and administrative workflows",
+      "Role-based dashboards",
+    ],
+    stack: ["Python", "FastAPI", "React", "PostgreSQL", "Redis", "LangGraph", "Docker", "Scikit-learn"],
+    team: 4,
+    architecture: [
+      [
+        "Interface",
+        "React dashboards provide different entry points for students, faculty and administrators.",
+      ],
+      [
+        "Orchestration",
+        "FastAPI services and LangGraph coordinate task routing between specialist agents. Scikit-learn supports prediction tasks.",
+      ],
+      [
+        "Infrastructure",
+        "The service stack uses PostgreSQL, Redis and Docker for data, shared state and deployment.",
+      ],
+    ],
+    contributions:
+      "I’m working on the platform in a team of four, developing backend services and machine learning models for academic workflows.",
+    challenge:
+      "A request can span departments, and the answer depends on who asks. Role-specific dashboards give each user a starting point. FastAPI and LangGraph route tasks to specialists, and the assistant shows the steps for review before changes take effect.",
+    lessons:
+      "Mapping a workflow by role, inputs and expected output makes it easier to decide where a specialist agent is useful and where a fixed rule is enough.",
+    screenshots: [
+      {
+        src: "/images/projects/vidyaerp/assistant.webp",
+        thumbnail: "/images/projects/vidyaerp/assistant-thumb.webp",
+        title: "Registrar assistant",
+        alt: "The registrar can check priorities, arrange cover or rebuild a timetable.",
+      },
+      {
+        src: "/images/projects/vidyaerp/overview.webp",
+        thumbnail: "/images/projects/vidyaerp/overview-thumb.webp",
+        title: "Admin overview",
+        alt: "Campus totals bring attendance, fees and pending approvals into one view.",
+      },
+      {
+        src: "/images/projects/vidyaerp/chatbot.webp",
+        thumbnail: "/images/projects/vidyaerp/chatbot-thumb.webp",
+        title: "AI chatbot",
+        alt: "The assistant lists urgent decisions while the execution log shows how it found them.",
+      },
+      {
+        src: "/images/projects/vidyaerp/faculty.webp",
+        thumbnail: "/images/projects/vidyaerp/faculty-thumb.webp",
+        title: "Head of department dashboard",
+        alt: "Department heads can review classes, record attendance and act on leave requests.",
+      },
+      {
+        src: "/images/projects/vidyaerp/placements.webp",
+        thumbnail: "/images/projects/vidyaerp/placements-thumb.webp",
+        title: "Placement management",
+        alt: "Recruiters can follow each drive from eligibility checks to final selections.",
+      },
+      {
+        src: "/images/projects/vidyaerp/student.webp",
+        thumbnail: "/images/projects/vidyaerp/student-thumb.webp",
+        title: "Student dashboard",
+        alt: "Students can check their next class, exam schedule and subject performance.",
+      },
+      {
+        src: "/images/projects/vidyaerp/timetable.webp",
+        thumbnail: "/images/projects/vidyaerp/timetable-thumb.webp",
+        title: "Weekly timetable",
+        alt: "The master schedule shows lectures, labs and room assignments by period.",
+      },
+    ],
+    video: "/videos/vidyaerp.mp4",
+    live: "https://vidyaerp.onrender.com/login",
+  },
+  {
     slug: "gdarena",
     title: "GDArena",
+    focus: "Voice & 3D",
+    showcase:
+      "Practise a group discussion without organising a group. Speak at a virtual table with AI participants, follow the live transcript and review feedback on each turn.",
+    challengeTitle: "Keeping the microphone and speaker queue in sync",
     subtitle: "AI-Powered Group Discussion Simulator",
     description:
       "A voice-based practice room where students join a 3D round table, debate with AI participants and get feedback on each turn.",
@@ -244,79 +332,12 @@ export const projects: Project[] = [
     live: "https://gdarena-4h9r.onrender.com",
   },
   {
-    slug: "vidyaerp",
-    title: "VidyaERP",
-    subtitle: "Multi-Agent Workflow Orchestration System for Educational Institutions",
-    description:
-      "An educational ERP that routes requests from students, faculty and administrators to specialised AI agents. The interface and demo use the project name MAWOS.",
-    problem:
-      "Timetables, placement filters and scholarship decisions depend on different records and rules. The same question can require different actions depending on who asks it.",
-    solution:
-      "A registrar can ask what needs attention today. The assistant lists overdue approvals and attendance issues, shows how it reached its answer and lets the registrar hand a task to a specialist agent for review.",
-    features: [
-      "Approval before changes take effect",
-      "Multi-agent orchestration",
-      "Conversational assistant",
-      "Academic timetable management",
-      "Placement filtering",
-      "Scholarship prediction",
-      "Faculty and administrative workflows",
-      "Role-based dashboards",
-    ],
-    stack: ["Python", "FastAPI", "React", "PostgreSQL", "Redis", "LangGraph", "Docker", "Scikit-learn"],
-    team: 4,
-    architecture: [
-      [
-        "Interface",
-        "React dashboards provide different entry points for students, faculty and administrators.",
-      ],
-      [
-        "Orchestration",
-        "FastAPI services and LangGraph coordinate task routing between specialist agents. Scikit-learn supports prediction tasks.",
-      ],
-      [
-        "Infrastructure",
-        "The service stack uses PostgreSQL, Redis and Docker for data, shared state and deployment.",
-      ],
-    ],
-    contributions:
-      "I’m working on the platform in a team of four, developing backend services and machine learning models for academic workflows.",
-    challenge:
-      "A request may touch several departments. The system has to pick the right agent and preserve the user’s role and context across handoffs.",
-    lessons:
-      "Mapping a workflow by role, inputs and expected output makes it easier to decide where a specialist agent is useful and where a fixed rule is enough.",
-    screenshots: [
-      {
-        src: "/images/projects/vidyaerp/overview.webp",
-        alt: "Institutional overview with student, faculty and campus metrics",
-      },
-      {
-        src: "/images/projects/vidyaerp/assistant.webp",
-        alt: "Registrar asking the assistant for urgent decisions alongside a live execution log",
-      },
-      {
-        src: "/images/projects/vidyaerp/timetable.webp",
-        alt: "Weekly class timetable with scheduled lectures and labs",
-      },
-      {
-        src: "/images/projects/vidyaerp/placements.webp",
-        alt: "Placement drives, hiring stages and placement analytics",
-      },
-      {
-        src: "/images/projects/vidyaerp/student.webp",
-        alt: "Student dashboard with attendance, classes and a personal assistant",
-      },
-      {
-        src: "/images/projects/vidyaerp/faculty.webp",
-        alt: "Department dashboard with upcoming classes and faculty tasks",
-      },
-    ],
-    video: "/videos/vidyaerp.mp4",
-    live: "https://vidyaerp.onrender.com/login",
-  },
-  {
     slug: "colour-your-drape",
     title: "Colour Your Drape",
+    focus: "Business software",
+    showcase:
+      "A saree business moved from spreadsheets to a dashboard for stock, orders and sales analytics. I connected inventory selection to reporting and built JWT authentication with HTTP-only cookies.",
+    challengeTitle: "Validating product choices before they reach reports",
     subtitle: "Business Management Dashboard",
     description:
       "A full-stack dashboard for a saree startup that brings inventory, orders, customers and business analytics into one place.",

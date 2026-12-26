@@ -4,9 +4,12 @@ import { profile } from "@/data/portfolio";
 
 export const site = new URL(
   process.env.SITE_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
-      : "http://localhost:3000"),
+      : process.env.NODE_ENV === "production"
+        ? "https://portfolio-mq99.onrender.com"
+        : "http://localhost:3000"),
 );
 export function resumeFile() {
   return profile.resume && existsSync(path.join(process.cwd(), "public", profile.resume))

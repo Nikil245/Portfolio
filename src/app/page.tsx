@@ -2,7 +2,7 @@ import { Hero } from "@/components/sections/Hero";
 import { About } from "@/components/sections/About";
 import { Skills } from "@/components/sections/Skills";
 import { Projects } from "@/components/sections/Projects";
-import { Journey } from "@/components/sections/Journey";
+import { Journey, Credentials } from "@/components/sections/Journey";
 import { Contact } from "@/components/sections/Contact";
 import { profile, education } from "@/data/portfolio";
 import { site } from "@/lib/site";
@@ -27,9 +27,10 @@ export default function Home() {
       />
       <Hero />
       <About />
-      <Skills />
-      <Projects />
       <Journey />
+      <Projects />
+      <Skills />
+      <Credentials />
       <Contact />
     </>
   );

@@ -3,7 +3,15 @@
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { motion, useSpring, useTransform, type MotionValue } from "motion/react";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type PointerEvent,
+} from "react";
 import type { Shot } from "@/data/portfolio";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -47,7 +55,7 @@ function Slide({
       onClick={select}
     >
       <Image
-        src={shot.src}
+        src={Math.abs(offset) > 1 && shot.thumbnail ? shot.thumbnail : shot.src}
         alt={shot.alt}
         fill
         draggable={false}
@@ -60,7 +68,7 @@ function Slide({
 }
 
 export function ProjectGallery({ shots }: { shots: Shot[] }) {
-  const initial = shots.length > 1 ? 1 : 0;
+  const initial = shots.length < 2 ? 0 : 1;
   const [slot, setSlot] = useState(initial);
   const target = useRef(initial);
   const position = useSpring(initial, { stiffness: 190, damping: 25, mass: 0.95 });
@@ -70,7 +78,6 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
     () => true,
   );
   const hint = useId();
-  const wheelSteps = useRef<number[]>([]);
   const stage = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const [zoom, setZoom] = useState(false);
@@ -96,7 +103,7 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
       target.current = next;
       setSlot(next);
       setZoom(false);
-      if (reduce || dialog.current?.open) position.jump(next);
+      if (reduce || dialog.current?.open || Math.abs(next - position.get()) > 1.5) position.jump(next);
       else position.set(next);
     },
     [count, position, reduce],
@@ -105,68 +112,23 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
   useEffect(() => {
     const el = stage.current;
     if (!el || count < 2) return;
-    const pending = wheelSteps.current;
-    let frame = 0;
-    let released = false;
+    // Only respond to horizontal gestures. Leave page scrolling and zoom native.
     let pixels = 0;
-    let lastInput = -Infinity;
-
-    // Keep the rendered window of five cards around the moving spring. Advance
-    // as soon as the next card is nearest the center, without waiting for rest.
-    function advance() {
-      frame = 0;
-      if (!pending.length) return;
-      if (reduce || Math.abs(position.get() - target.current) < 0.5) {
-        step(pending.shift()!);
-      }
-      if (pending.length) frame = requestAnimationFrame(advance);
-    }
-
+    let lastInput = 0;
     function wheel(e: WheelEvent) {
-      if (released || e.ctrlKey || e.metaKey || dialog.current?.open) return;
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (!delta) return;
-      // Cancel native scrolling even between steps and during spring transitions.
-      e.preventDefault();
-      if (drag.current?.moving) return;
-
-      // A wheel notch counts once. Integrate smaller, high-resolution trackpad
-      // deltas, discarding only the remainder of a previous gesture.
-      const amount = delta * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
-      if (e.timeStamp - lastInput > 180 || pixels * amount < 0) pixels = 0;
+      if (e.ctrlKey || e.metaKey || drag.current || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      if (e.timeStamp - lastInput > 160 || pixels * e.deltaX < 0) pixels = 0;
       lastInput = e.timeStamp;
-      pixels += amount;
-      if (Math.abs(pixels) < 40) return;
-      pending.push(Math.sign(pixels));
-      pixels = Math.abs(amount) >= 40 ? 0 : pixels % 40;
-      if (!frame) advance();
+      if (Math.abs(pixels) >= 50) return;
+      pixels += e.deltaX * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 100 : 1);
+      if (Math.abs(pixels) >= 50) step(Math.sign(pixels));
     }
-
-    function leave() {
-      released = false;
-      pixels = 0;
-    }
-    function escape(e: KeyboardEvent) {
-      if (e.key !== "Escape" || dialog.current?.open || !el?.matches(":hover")) return;
-      released = true;
-      pending.length = 0;
-      pixels = 0;
-    }
-    el.addEventListener("wheel", wheel, { passive: false });
-    el.addEventListener("pointerleave", leave);
-    window.addEventListener("keydown", escape);
-    return () => {
-      el.removeEventListener("wheel", wheel);
-      el.removeEventListener("pointerleave", leave);
-      window.removeEventListener("keydown", escape);
-      cancelAnimationFrame(frame);
-      pending.length = 0;
-    };
-  }, [step, count, position, reduce]);
+    el.addEventListener("wheel", wheel, { passive: true });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [step, count]);
 
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || e.button !== 0 || count < 2) return;
-    wheelSteps.current.length = 0;
     suppress.current = false;
     drag.current = {
       id: e.pointerId,
@@ -202,7 +164,6 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
     step(e.type === "pointerup" && swipe ? Math.sign(dx) : 0);
   }
   function enlarge() {
-    wheelSteps.current.length = 0;
     position.jump(target.current);
     setOpen(true);
     dialog.current?.showModal();
@@ -222,6 +183,7 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
   return (
     <section
       className="gallery"
+      data-enter={shots[0].title ? "" : undefined}
       aria-label="Screenshot gallery"
       aria-roledescription="carousel"
       aria-describedby={hint}
@@ -233,17 +195,15 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
       }}
     >
       <span id={hint} className="sr-only">
-        Use the arrow keys to change screenshots. Press Escape to scroll the page with the wheel,
-        or move the pointer outside the carousel.
+        Swipe horizontally or use the arrow keys to change screenshots. Select a screen to enlarge it.
       </span>
       <div className="viewer-bar">
-        <h2>Gallery</h2>
+        <h2>Product screens</h2>
         {controls}
       </div>
       <div
         className="gallery-stage"
         ref={stage}
-        data-lenis-prevent-wheel
         tabIndex={-1}
         onPointerDown={start}
         onPointerMove={move}
@@ -260,7 +220,7 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
           if (e.target === stage.current && e.key === "Enter") enlarge();
         }}
       >
-        {(count > 1 ? [-2, -1, 0, 1, 2] : [0]).map((offset) => {
+        {(count <= 1 ? [0] : [-2, -1, 0, 1, 2]).map((offset) => {
           const n = slot + offset;
           return (
             <Slide
@@ -286,12 +246,27 @@ export function ProjectGallery({ shots }: { shots: Shot[] }) {
           transition={{ duration: 0.26 }}
         >
           <span className="sr-only">{counter} </span>
+          {shots[index].title && <strong className="screen-title">{shots[index].title}</strong>}
           {shots[index].alt}
         </motion.p>
         <button className="round" aria-label="Open fullscreen" onClick={enlarge}>
           <Maximize2 />
         </button>
       </div>
+      {count > 1 && (
+        <div className="screen-index" role="group" aria-label="Jump to screenshot">
+          {shots.map((shot, i) => (
+            <button
+              key={shot.src}
+              aria-pressed={i === index}
+              aria-label={`Screen ${i + 1}, ${shot.alt}`}
+              onClick={() => step(i - index)}
+            >
+              <Image alt="" fill src={shot.thumbnail ?? shot.src} sizes="84px" className="object-contain" />
+            </button>
+          ))}
+        </div>
+      )}
       <dialog
         ref={dialog}
         data-lenis-prevent

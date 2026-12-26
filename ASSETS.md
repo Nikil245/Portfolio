@@ -11,15 +11,15 @@ The original files remain under `Portfolio asset/`. Serve only the reviewed deri
 | `public/certificates/java.pdf`, `full-stack.pdf`, `python.pdf`, `generative-ai.pdf` | PrepInsta, Udemy and IBM/Coursera documents with cleaned metadata and neutral filenames. |
 | `public/certificates/soft-computing.pdf` | Flattened, labelled NPTEL preview. Score, roll number, QR strip and additional portrait are omitted. |
 | `public/certificates/adobe.webp` | Adobe University Hackathon participation certificate from the supplied PNG. |
+| `public/images/engine.webp`, `engine-small.webp` | Transparent desktop and mobile WebP renders from the portfolio’s own Three.js canvas. Refresh the stills and social preview after changes to the scene. |
 | `public/images/form-0.webp` through `form-2.webp` | A smaller first frame is also stored as `form-0-small.webp`. Transparent static captures of the three custom sculptures. Re-render after changing geometry, pose or lighting. |
 | `public/social.webp` | 1200 × 630 Open Graph composition using the actual hero. Update it when rebranding. |
 | `src/app/icon.svg` | Original NS favicon matching the inline monogram. |
-
 | `public/images/projects/vidyaerp/*.webp` | Six MAWOS demo screens, starting with the institutional overview. The résumé and recording give different agent counts, so the site describes the workflows without a count. |
 | `public/videos/vidyaerp.mp4` | Full 1080p MAWOS demonstration, H.264 CRF 21 with AAC and fast start. |
 | `public/images/projects/colour-your-drape/*.webp` | Six screens, starting with the sales dashboard. Identifying customer fields are permanently masked on the directory image. |
 
-The first screenshot is also the video poster. Check every replacement for identifiers, contact details and metadata before publishing. Files in `public/` can be accessed directly.
+For projects with video, the first screenshot also serves as its poster. Check every replacement for identifiers, contact details and metadata before publishing. Files in `public/` can be accessed directly.
 
 ## Optional additions
 
@@ -29,4 +29,4 @@ The Instagram file supplied a handle, which is used in the standard Instagram pr
 
 ## Interface assets
 
-The locally hosted Geist subsets are `src/app/fonts/sans.woff2` and `src/app/fonts/mono.woff2`. The skills row uses the symbols in `public/icons/skills.svg`. Optional regeneration scripts are documented in the README.
+The locally hosted Geist subsets are `src/app/fonts/sans.woff2` and `src/app/fonts/mono.woff2`. The interactive skills scene and its static fallback share the symbols in `public/icons/skills.svg`. Optional regeneration scripts are documented in the README.

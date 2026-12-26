@@ -1,6 +1,5 @@
 import { Mail, ArrowUpRight, Download } from "lucide-react";
 import { FiGithub, FiInstagram, FiLinkedin } from "react-icons/fi";
-import { SiLeetcode, SiHackerrank } from "react-icons/si";
 import { profile } from "@/data/portfolio";
 import { resumeFile } from "@/lib/site";
 
@@ -9,16 +8,12 @@ const icons = {
   LinkedIn: FiLinkedin,
   Instagram: FiInstagram,
   Email: Mail,
-  LeetCode: SiLeetcode,
-  HackerRank: SiHackerrank,
 };
-export function Socials({ coding = false }: { coding?: boolean }) {
+export function Socials() {
   const links = { ...profile.social, Email: profile.email && "mailto:" + profile.email };
-  const keys: (keyof typeof links)[] = coding
-    ? ["GitHub", "LeetCode", "HackerRank"]
-    : ["GitHub", "LinkedIn", "Instagram", "Email"];
+  const keys = ["GitHub", "LinkedIn", "Instagram", "Email"] as const;
   return (
-    <div className={coding ? "flex flex-wrap gap-6" : "socials flex items-center"}>
+    <div className="socials flex items-center">
       {keys.map((k) => {
         const Icon = icons[k];
         return (
@@ -32,12 +27,6 @@ export function Socials({ coding = false }: { coding?: boolean }) {
               aria-label={k}
             >
               <Icon size={20} strokeWidth={1.75} aria-hidden />
-              {coding && (
-                <>
-                  {k}
-                  <ArrowUpRight size={16} />
-                </>
-              )}
             </a>
           )
         );
@@ -71,7 +60,7 @@ export function ResumeLinks({ download = false }: { download?: boolean }) {
     href && (
       <>
         <a className="btn" href={href} target="_blank" rel="noopener">
-          View resume <ArrowUpRight />
+          View Résumé <ArrowUpRight />
         </a>
         {download && (
           <a className="btn" href={href} download>
